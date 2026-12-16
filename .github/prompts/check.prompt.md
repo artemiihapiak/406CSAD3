@@ -6,15 +6,15 @@ agent: build-engineer
 
 # Передумови
 
-Усі попередні етапи завершились успішно. Потрібні Node.js 24 і npm. Перевірки не мають редагувати файли джерел, конфігурації чи документації та не мають видаляти файли. Команда складання може створити або оновити ігнорований `build/hello.js`; не трактуй це як зміну вихідного коду.
+Усі попередні етапи завершились успішно. Потрібні Node.js 24 і npm. Виконуй команди з кореня репозиторію, використовуючи відносні шляхи. Git-перевірки запускай лише окремими простими командами: `git status --short --branch`, `git check-ignore build/ node_modules/`, `git ls-files build node_modules`. Не використовуй `git -C` або абсолютні шляхи. Перевірки не мають редагувати файли джерел, конфігурації чи документації та не мають видаляти файли. Команда складання може створити або оновити ігнорований `build/hello.js`; не трактуй це як зміну вихідного коду.
 
 # Дії
 
 1. Переконайся, що наявні `src/`, `tests/`, `scripts/`, `docs/`, `src/index.js`, `src/calc.js`, `scripts/build.js`, `tests/calc.test.js`, `package.json`, `package-lock.json`, `README.md` і `.gitignore`.
 2. Перевір, що `package.json` має назву `hello`, `"type": "commonjs"`, скрипти `build`, `test`, `start`, Jest як точну версію у `devDependencies`, і що lock-файл присутній.
-3. Виконай `npm ci`, `npm run build`, `npm test` і `node build/hello.js`; перевір точний вивід `Hello World`. Після першої помилки зупинись.
+3. Виконай послідовно `npm ci`, `npm run build`, `npm test` і `node build/hello.js`; перевір точний вивід `Hello World`. Node.js дозволено запускати лише як `node build/hello.js` або через визначені npm-скрипти. Не використовуй `node -e` чи інші скриптові обгортки. Після першої помилки зупинись.
 4. Перевір `.github/workflows/ci.yml`: `push` і `pull_request` на `develop` та `master`, одна job і матриця `os` рівно з `ubuntu-latest`, `windows-latest`, `macos-latest`.
-5. Перевір через Git, що `build/` і `node_modules/` не відстежуються. Перевір список відстежуваних файлів і зміни на наявність секретів, не друкуючи значення секретів. Якщо знайдено можливий секрет, повідом лише шлях і категорію, не виводь його вміст.
+5. Виконай окремо `git check-ignore build/ node_modules/` і переконайся, що обидва каталоги ігноруються; потім виконай `git ls-files build node_modules` і переконайся, що немає відстежуваних файлів. Перевір список відстежуваних файлів і зміни на наявність секретів інструментом пошуку по файлах. Не друкуй збіги чи значення: за можливого секрету повідом лише шлях і категорію.
 6. Виконай `git status --short --branch` і повідом результат. Не виправляй помилки автоматично: перевірка нічого не редагує.
 
 # Очікувані файли
@@ -27,6 +27,7 @@ agent: build-engineer
 - `npm run build`
 - `npm test`
 - `node build/hello.js`
+- `git check-ignore build/ node_modules/`
 - `git ls-files build node_modules`
 - `git status --short --branch`
 

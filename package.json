@@ -1,0 +1,14 @@
+{
+  "name": "hello",
+  "version": "1.0.0",
+  "description": "Hello World Node.js project",
+  "type": "commonjs",
+  "scripts": {
+    "build": "node scripts/build.js",
+    "test": "jest",
+    "start": "node build/hello.js"
+  },
+  "devDependencies": {
+    "jest": "30.5.2"
+  }
+}

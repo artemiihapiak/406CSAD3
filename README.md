@@ -5,7 +5,16 @@
 **№ у списку:** 3  
 **Варіант:** 3
 
-Навчальний проєкт для JavaScript на Node.js 24 LTS із CommonJS, npm scripts і Jest. Після генерації командою агента `init` програма виводитиме `Hello World`; модуль `src/calc.js` міститиме функцію `add(a, b)`, а тест `BasicAddition` перевірятиме додавання.
+Навчальний проєкт для JavaScript на Node.js 24 LTS із CommonJS, npm scripts і Jest. Програма виводить `Hello World`; модуль `src/calc.js` експортує функцію `add(a, b)`, а тест `BasicAddition` перевіряє додавання.
+
+## Запуск
+
+```powershell
+npm ci
+npm start
+```
+
+Для складання й тестів виконайте `npm run build` і `npm test`.
 
 ## Build Engineer
 
@@ -17,4 +26,5 @@
 copilot --agent build-engineer
 ```
 
-Після запуску попросіть агента прочитати й виконати `.github/prompts/init.prompt.md`. Детальні інструкції для Copilot CLI, PowerShell, Git Bash і локальної перевірки наведені у [`docs/usage.md`](docs/usage.md). Команда `init` створюватиме файли програми та залежностей; під час підготовки самого агента вони не створюються.
+Попросіть агента прочитати й виконати `.github/prompts/init.prompt.md`. Детальні інструкції для Copilot CLI, PowerShell, Git Bash і локальної перевірки наведені у [`docs/usage.md`](docs/usage.md).
+Команди Copilot CLI з обмеженнями дозволів описані в [розділі «Запуск через GitHub Copilot CLI»](docs/usage.md#запуск-через-github-copilot-cli).

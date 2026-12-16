@@ -25,6 +25,22 @@ copilot --agent build-engineer -p "Read and execute .github/prompts/init.prompt.
 
 Переконайтеся, що CLI розпізнає skills командою `/skills`; назви skills — `project-scaffold`, `build-and-test` і `github-actions`. У цій збірці Copilot CLI файли VS Code prompt `.github/prompts/*.prompt.md` не завантажуються як slash-команди. Тому `/init` не слід вважати доступною CLI-командою: передайте агенту шлях до файлу `init.prompt.md` звичайним запитом.
 
+## Запуск через GitHub Copilot CLI
+
+У PowerShell із кореня репозиторію запустіть оркестратор:
+
+```powershell
+copilot --agent build-engineer -p 'Виконай init з .github/prompts/init.prompt.md для проєкту hello' --allow-tool write --allow-tool 'shell(npm:*)' --allow-tool 'shell(node:*)' --allow-tool 'shell(git status)' --allow-tool 'shell(git ls-files)' --allow-tool 'shell(git check-ignore)' --allow-tool 'shell(bash:*)' --allow-tool 'shell(cmd.exe:*)' --deny-tool 'shell(git push)' --deny-tool 'shell(git commit)' --deny-tool 'shell(rm)' --deny-tool 'shell(Remove-Item)'
+```
+
+Для окремої перевірки використайте ті самі дозволи й заборони з prompt для `check`:
+
+```powershell
+copilot --agent build-engineer -p 'Виконай check з .github/prompts/check.prompt.md' --allow-tool write --allow-tool 'shell(npm:*)' --allow-tool 'shell(node:*)' --allow-tool 'shell(git status)' --allow-tool 'shell(git ls-files)' --allow-tool 'shell(git check-ignore)' --allow-tool 'shell(bash:*)' --allow-tool 'shell(cmd.exe:*)' --deny-tool 'shell(git push)' --deny-tool 'shell(git commit)' --deny-tool 'shell(rm)' --deny-tool 'shell(Remove-Item)'
+```
+
+`--allow-tool` задає команди й інструменти, потрібні для роботи; `--deny-tool` явно забороняє небезпечні дії. Агент сам не виконує push, commit або видалення файлів, а заборона має пріоритет над дозволом. Правила shell не обмежують аргументи `node`, тому заборону обходити обмеження через `node -e` зафіксовано в маніфесті агента `.github/agents/build-engineer.agent.md`.
+
 ## Локальна перевірка в PowerShell
 
 З кореня репозиторію:

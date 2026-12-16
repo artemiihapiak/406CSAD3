@@ -33,8 +33,22 @@
 
 ## Інцидент із CI: кінці рядків shell-скрипту
 
-GitHub Actions на `ubuntu-latest` не пройшов у кроці `bash scripts/ci.sh`: `set -euo pipefail` трактувало `pipefail\r` як невідому опцію. Файли були записані й додані до Git із CRLF, а в репозиторії не було `.gitattributes`. Bash на Linux зчитував `\r` як частину команди. Через збій Ubuntu GitHub скасував jobs Windows і macOS.
+GitHub Actions на `ubuntu-latest` не пройшов у кроці `bash scripts/ci.sh`: `set -euo pipefail` трактувало `pipefail\r` як невідому опцію. Робочі копії файлів мали CRLF, а в репозиторії ще не було `.gitattributes`. Bash на Linux зчитував `\r` як частину команди. Через збій Ubuntu GitHub скасував jobs Windows і macOS.
 
-Виправлення: додано `.gitattributes` із LF для текстових файлів та CRLF для `*.bat` і `*.cmd`; `scripts/ci.sh` перезаписано з LF. У workflow встановлено `strategy.fail-fast: false` і оновлено actions до `checkout@v7`, `setup-node@v7` та `upload-artifact@v7`.
+Виправлення: додано `.gitattributes` із LF для текстових файлів та CRLF для `*.bat` і `*.cmd`. `scripts/ci.sh` не перезаписувався: редактор Copilot CLI зберігав робочу копію з CRLF, а команду PowerShell для конвертації середовище відхилило. Агент зупинився на відмові й не обходив її. Файли було нормалізовано в індексі під час коміту командою `git add --renormalize .`; відповідно, у Git збережено LF для `scripts/ci.sh`, хоча робоча копія Windows може мати CRLF. У workflow встановлено `strategy.fail-fast: false` і оновлено actions до `checkout@v7`, `setup-node@v7` та `upload-artifact@v7`.
 
 Локальна перевірка в Git Bash на Windows не виявила помилку, бо там скрипт запускався, попри CRLF; локальне середовище відрізняється від Bash на Linux. Тепер кінці рядків перевіряються окремо, а `.gitattributes` задає їхню політику для майбутніх комітів.
+
+## Перевірка матриці та кінців рядків
+
+16 грудня 2026 року для перевірки `check` навмисно прибрали `macos-latest` із `matrix.os`. Перший запуск правильно виявив неповну матрицю. Водночас умова про кінці рядків раніше давала хибне спрацювання на `w/crlf` для `scripts/ci.sh`: перевірку змінено на індекс Git (`i/lf`), а кінці рядків робочої копії Windows більше не вважаються помилкою. Для `scripts/ci.bat` перевіряється атрибут `eol=crlf`.
+
+| Пункт | Перший запуск (matrix навмисно зламана) | Другий запуск (matrix відновлена) |
+|---|---|---|
+| Структура та конфігурація npm/Jest | Пройдено | Пройдено |
+| Встановлення, складання, `BasicAddition`, точний вивід `Hello World` | Пройдено | Пройдено |
+| Workflow: події, одна job, `matrix.os` із трьох ОС | Не пройдено — відсутня `macos-latest` | Пройдено |
+| `.gitattributes` і кінці рядків за індексом Git | Пройдено — `ci.sh` має `i/lf`, `ci.bat` має `eol=crlf`; `w/crlf` для `ci.sh` допустиме | Пройдено |
+| Ігнорування build-залежностей, відсутність відстежуваних артефактів/секретів | Пройдено | Пройдено |
+
+Після першого запуску `matrix.os` відновлено рівно до `ubuntu-latest`, `windows-latest`, `macos-latest`; інших налаштувань workflow не змінювали. Повторний `check` пройшов за всіма пунктами. Обидва запуски виконували `npm ci`, `npm run build`, `npm test` та `node build/hello.js`; Git перевірки підтвердили ігнорування `build/` і `node_modules/`, відсутність відстежуваних файлів у них і відсутність збігів пошуку секретів.

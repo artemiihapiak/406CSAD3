@@ -27,3 +27,4 @@ copilot --agent build-engineer
 ```
 
 Попросіть агента прочитати й виконати `.github/prompts/init.prompt.md`. Детальні інструкції для Copilot CLI, PowerShell, Git Bash і локальної перевірки наведені у [`docs/usage.md`](docs/usage.md).
+Команди Copilot CLI з обмеженнями дозволів описані в [розділі «Запуск через GitHub Copilot CLI»](docs/usage.md#запуск-через-github-copilot-cli).
